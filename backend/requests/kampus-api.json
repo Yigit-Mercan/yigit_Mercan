@@ -40,11 +40,11 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/events/event-2",
+          "raw": "http://localhost:3000/events/6afd4a082c5b3ad058bfb3ea",
           "protocol": "http",
           "host": ["localhost"],
           "port": "3000",
-          "path": ["events", "event-2"]
+          "path": ["events", "6afd4a082c5b3ad058bfb3ea"]
         }
       },
       "response": []
