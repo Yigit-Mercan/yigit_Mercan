@@ -1,62 +1,63 @@
-export const events = [
+// Sprint 7'deki events dizisi: id alanları yok, MongoDB _id verir
+export const seedEvents = [
   {
-    id: "event-1",
     title: "Oyun Motorları ve Grafik Programlama Semineri",
     category: "Seminer",
     capacity: 100,
-    date: "2026-10-12",
+    date: "2026-12-01",
     time: "14:00",
     location: "Mühendislik Fakültesi YM-105 Konferans Salonu",
-    description: "Unreal Engine ve modern grafik işlem hatları üzerine uygulamalı teknik seminer.",
+    description:
+      "Unreal Engine ve modern grafik işlem hatları üzerine uygulamalı teknik seminer.",
   },
   {
-    id: "event-2",
     title: "Gömülü Sistemler ve Lehimleme Atölyesi",
     category: "Atölye",
     capacity: 20,
-    date: "2026-10-20",
+    date: "2026-12-05",
     time: "10:00",
     location: "Elektronik ve Mikroişlemci Laboratuvarı B-53",
-    description: "STM32 geliştirme kartları ile sensör okuma ve devre kartı lehimleme pratiği.",
+    description:
+      "STM32 geliştirme kartları ile sensör okuma ve devre kartı lehimleme pratiği.",
   },
   {
-    id: "event-3",
     title: "Açık Kaynak Yazılım Dünyası Söyleşisi",
     category: "Söyleşi",
     capacity: 50,
-    date: "2026-10-27",
+    date: "2026-12-10",
     time: "13:00",
     location: "Merkez Kütüphane Cep Sineması",
-    description: "Küresel açık kaynak projelerine ilk katkıyı yapma ve topluluk deneyimleri.",
+    description:
+      "Küresel açık kaynak projelerine ilk katkıyı yapma ve topluluk deneyimleri.",
   },
   {
-    id: "event-4",
     title: "Modern Backend ve API Tasarımı Atölyesi",
     category: "Atölye",
     capacity: 30,
-    date: "2026-11-03",
+    date: "2026-12-15",
     time: "15:00",
     location: "Yazılım Geliştirme Laboratuvarı C-12",
-    description: "Node.js ve Express kullanarak sıfırdan RESTful servis mimarisi kurma çalışması.",
+    description:
+      "Node.js ve Express kullanarak sıfırdan RESTful servis mimarisi kurma çalışması.",
   },
   {
-    id: "event-5",
     title: "Finansal Teknolojiler ve Blokzincir Semineri",
     category: "Seminer",
     capacity: 200,
-    date: "2026-11-15",
+    date: "2026-12-20",
     time: "11:00",
     location: "İktisadi İdari Bilimler Büyük Amfi",
-    description: "Dijital ödeme sistemleri, akıllı sözleşmeler ve finans yazılımlarında güvenlik.",
+    description:
+      "Dijital ödeme sistemleri, akıllı sözleşmeler ve finans yazılımlarında güvenlik.",
   },
   {
-    id: "event-6",
-    title: "Bağımsız Oyun Geliştiricileri Buluşması",
-    category: "Söyleşi",
+    title: "Kampüs Kodlama Yarışması",
+    category: "Yarışma",
     capacity: 80,
-    date: "2026-11-24",
+    date: "2026-12-27",
     time: "13:30",
     location: "Teknopark Kuluçka Merkezi Sahnesi",
-    description: "Kendi oyun stüdyosunu kuran mezunlarla oyun yayıncılığı üzerine soru-cevap.",
+    description:
+      "Takımların algoritma soruları çözerek yarıştığı gün boyu süren kodlama maratonu.",
   },
 ];
