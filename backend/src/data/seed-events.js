@@ -1,63 +1,57 @@
-// Sprint 7'deki events dizisi: id alanları yok, MongoDB _id verir
+// Tarihler "GG-AA-YYYY"; 2'si bugünden önce (geçmiş), /events/upcoming farkı göstersin
 export const seedEvents = [
   {
-    title: "Oyun Motorları ve Grafik Programlama Semineri",
+    title: "Kariyer Günleri 2026",
     category: "Seminer",
     capacity: 100,
-    date: "2026-12-01",
+    date: "01-12-2026",
     time: "14:00",
-    location: "Mühendislik Fakültesi YM-105 Konferans Salonu",
-    description:
-      "Unreal Engine ve modern grafik işlem hatları üzerine uygulamalı teknik seminer.",
+    location: "A Blok Konferans Salonu",
+    description: "Mezunlarla kariyer söyleşisi ve şirket standları.",
   },
   {
-    title: "Gömülü Sistemler ve Lehimleme Atölyesi",
+    title: "Robotik Atölyesi",
     category: "Atölye",
     capacity: 20,
-    date: "2026-12-05",
+    date: "15-10-2026", // geçmiş
     time: "10:00",
     location: "Elektronik ve Mikroişlemci Laboratuvarı B-53",
-    description:
-      "STM32 geliştirme kartları ile sensör okuma ve devre kartı lehimleme pratiği.",
+    description: "Arduino ile temel robot kolu yapımı ve sensör okuma pratiği.",
   },
   {
-    title: "Açık Kaynak Yazılım Dünyası Söyleşisi",
+    title: "Siber Güvenlik Söyleşisi",
     category: "Söyleşi",
     capacity: 50,
-    date: "2026-12-10",
+    date: "08-12-2026",
     time: "13:00",
     location: "Merkez Kütüphane Cep Sineması",
-    description:
-      "Küresel açık kaynak projelerine ilk katkıyı yapma ve topluluk deneyimleri.",
+    description: "Sektörden uzmanlarla güncel siber tehditler ve kariyer yolları.",
   },
   {
-    title: "Modern Backend ve API Tasarımı Atölyesi",
+    title: "Web Tasarım Atölyesi",
     category: "Atölye",
     capacity: 30,
-    date: "2026-12-15",
+    date: "05-11-2026", // geçmiş
     time: "15:00",
     location: "Yazılım Geliştirme Laboratuvarı C-12",
-    description:
-      "Node.js ve Express kullanarak sıfırdan RESTful servis mimarisi kurma çalışması.",
+    description: "HTML, CSS ve React ile sıfırdan duyarlı web sayfası tasarımı.",
   },
   {
-    title: "Finansal Teknolojiler ve Blokzincir Semineri",
-    category: "Seminer",
-    capacity: 200,
-    date: "2026-12-20",
-    time: "11:00",
-    location: "İktisadi İdari Bilimler Büyük Amfi",
-    description:
-      "Dijital ödeme sistemleri, akıllı sözleşmeler ve finans yazılımlarında güvenlik.",
-  },
-  {
-    title: "Kampüs Kodlama Yarışması",
+    title: "Kodlama Yarışması",
     category: "Yarışma",
     capacity: 80,
-    date: "2026-12-27",
+    date: "15-12-2026",
     time: "13:30",
     location: "Teknopark Kuluçka Merkezi Sahnesi",
-    description:
-      "Takımların algoritma soruları çözerek yarıştığı gün boyu süren kodlama maratonu.",
+    description: "Takımların algoritma soruları çözerek yarıştığı kodlama maratonu.",
+  },
+  {
+    title: "Yapay Zekâ Semineri",
+    category: "Seminer",
+    capacity: 200,
+    date: "17-12-2026",
+    time: "11:00",
+    location: "İktisadi İdari Bilimler Büyük Amfi",
+    description: "Üretken yapay zekâ modelleri ve uygulama alanları üzerine seminer.",
   },
 ];
