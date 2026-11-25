@@ -24,6 +24,9 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   // hata yakalayıcı
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: { message: "Invalid JSON body" } });
+  }
   console.error(err.message);
   res.status(500).json({ error: { message: "Server error" } });
 });
