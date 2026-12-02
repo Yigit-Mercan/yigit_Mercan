@@ -5,13 +5,13 @@ Aynı repoda iki uygulama:
 | Klasör | Ne | Adres |
 |---|---|---|
 | `frontend/` | React + Vite arayüzü (Bu sprintte değişmedi) | http://localhost:5173 |
-| `backend/` | Node + Express REST API (Sprint 7) | http://localhost:3000/events · http://localhost:3000/health |
+| `backend/` | Node + Express + MongoDB + JWT REST API (Sprint 10) | http://localhost:3000/events · http://localhost:3000/health |
 
 ---
 
-## Backend · Express ile REST API (`backend/`)
+## Backend · Express + MongoDB + JWT (`backend/`)
 
-Detaylı döküman: [backend/README.md](backend/README.md)
+Detaylı doküman: [backend/README.md](backend/README.md)
 
 ### Çalıştırma
 
@@ -19,6 +19,8 @@ Detaylı döküman: [backend/README.md](backend/README.md)
 cd backend
 npm install
 cp .env.example .env   # Windows: copy .env.example .env
+# .env içinde MONGODB_URI ve JWT_SECRET değerlerini doldur
+npm run seed
 npm run dev
 ```
 
@@ -27,19 +29,26 @@ npm run dev
 | Değişken | Açıklama | Örnek |
 |---|---|---|
 | `PORT` | Sunucunun dinlediği port | `3000` |
+| `MONGODB_URI` | MongoDB bağlantı adresi (sonunda veritabanı adı) | `mongodb://127.0.0.1:27017/kampus` |
+| `JWT_SECRET` | Token'ları imzalayan gizli anahtar (uzun, rastgele) | — |
+| `JWT_EXPIRES_IN` | Token geçerlilik süresi | `1h` |
 
 ### REST Sözleşmesi
 
-| Method | Endpoint | Amaç | Başarılı | Hata | Durum |
+| Method | Endpoint | Token | Başarılı | Hata | Durum |
 |---|---|---|---|---|---|
-| GET | `/health` | Sunucu ayakta mı (`student: "2416501053"`) | 200 | — | Bu sprint |
-| GET | `/events` | Listeyi getir (`?category=Atölye` isteğe bağlı) | 200 | — | Bu sprint |
-| GET | `/events/:id` | Tek etkinlik | 200 | 404 | Bu sprint |
-| POST | `/events` | Yeni etkinlik | 201 | 400 | Bu sprint |
-| PATCH | `/events/:id` | Güncelle | 200 | 400, 404 | Sprint 9 |
-| DELETE | `/events/:id` | Sil | 204 | 404 | Sprint 9 |
+| POST | `/auth/register` | — | `201` | `400`, `409` | çalışıyor |
+| POST | `/auth/login` | — | `200` `{ token, user }` | `400`, `401` | çalışıyor |
+| GET | `/auth/me` | gerekli | `200` | `401` | çalışıyor |
+| GET | `/health` | — | `200` (`student: "2416501053"`) | — | çalışıyor |
+| GET | `/events` (`?search=` `?category=`) | — | `200` | — | çalışıyor |
+| GET | `/events/upcoming` | — | `200` | — | çalışıyor |
+| GET | `/events/:id` | — | `200` | `404` | çalışıyor |
+| POST | `/events` | gerekli | `201` | `400`, `401` | çalışıyor |
+| PATCH | `/events/:id` | gerekli, sadece sahibi | `200` | `400`, `401`, `403`, `404` | çalışıyor |
+| DELETE | `/events/:id` | gerekli, sadece sahibi | `204` | `401`, `403`, `404` | çalışıyor |
 
-**Status code'lar:** `200` tamam · `201` oluşturuldu · `204` içerik yok · `400` eksik/yanlış veri · `404` bulunamadı
+**Status code'lar:** `200` tamam · `201` oluşturuldu · `204` içerik yok · `400` eksik/yanlış veri · `401` kimlik doğrulama gerekli/geçersiz · `403` yetkisiz (başkasının kaydı) · `404` bulunamadı · `409` çakışma (aynı e-posta)
 
 **Bütün hatalar aynı biçimde:**
 
@@ -47,16 +56,14 @@ npm run dev
 { "error": { "message": "Event not found" } }
 ```
 
-### Postman ile 6 İstek ([backend/requests/kampus-api.json](backend/requests/kampus-api.json))
+### Newman / Postman Testleri ([backend/requests/kampus-api.json](backend/requests/kampus-api.json))
 
-| # | İstek | Test Adresi / Gövde | Beklenen |
-|---|---|---|---|
-| 1 | `GET /health` | http://localhost:3000/health | `200 OK` · `ok + student` |
-| 2 | `GET /events` | http://localhost:3000/events | `200 OK` · `6 kayıt` |
-| 3 | `GET /events/event-2` | http://localhost:3000/events/event-2 | `200 OK` · `event-2` |
-| 4 | `GET /events/yok` | http://localhost:3000/events/yok | `404 Not Found` · `error` |
-| 5 | `POST /events` (tam body) | `http://localhost:3000/events` (`title`, `category`, `date`) | `201 Created` · `yeni id` |
-| 6 | `POST /events` (sadece title) | `http://localhost:3000/events` (`{"title": "Sadece başlık"}`) | `400 Bad Request` · `error` |
+```bash
+cd backend
+newman run requests/kampus-api.json
+```
+
+35 istek, 67 test (kayıt, giriş, JWT doğrulama, sahiplik ve tüm etkinlik uç noktaları).
 
 ---
 
