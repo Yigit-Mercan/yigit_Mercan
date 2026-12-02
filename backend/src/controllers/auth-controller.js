@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import { User } from "../models/user-model.js";
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
@@ -72,6 +73,9 @@ export async function login(req, res, next) {
 // GET /auth/me (auth middleware'inden sonra)
 export async function me(req, res, next) {
   try {
+    if (!mongoose.isValidObjectId(req.user.id)) {
+      return res.status(401).json({ error: { message: "Invalid token" } });
+    }
     const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(401).json({ error: { message: "User no longer exists" } });

@@ -1,10 +1,10 @@
-// Tarihler "GG-AA-YYYY"; 2'si bugünden önce (geçmiş), /events/upcoming farkı göstersin
+// Tarihler "GG-AA-YYYY"; 2'si bugünden önce (geçmiş), 4'ü gelecekte (/events/upcoming için)
 export const seedEvents = [
   {
-    title: "Kariyer Günleri 2026",
+    title: "Kariyer Günleri",
     category: "Seminer",
     capacity: 100,
-    date: "01-12-2026",
+    date: "20-12-2026",
     time: "14:00",
     location: "A Blok Konferans Salonu",
     description: "Mezunlarla kariyer söyleşisi ve şirket standları.",
@@ -22,7 +22,7 @@ export const seedEvents = [
     title: "Siber Güvenlik Söyleşisi",
     category: "Söyleşi",
     capacity: 50,
-    date: "08-12-2026",
+    date: "10-01-2027",
     time: "13:00",
     location: "Merkez Kütüphane Cep Sineması",
     description: "Sektörden uzmanlarla güncel siber tehditler ve kariyer yolları.",
@@ -40,7 +40,7 @@ export const seedEvents = [
     title: "Kodlama Yarışması",
     category: "Yarışma",
     capacity: 80,
-    date: "15-12-2026",
+    date: "18-01-2027",
     time: "13:30",
     location: "Teknopark Kuluçka Merkezi Sahnesi",
     description: "Takımların algoritma soruları çözerek yarıştığı kodlama maratonu.",
@@ -49,7 +49,7 @@ export const seedEvents = [
     title: "Yapay Zekâ Semineri",
     category: "Seminer",
     capacity: 200,
-    date: "17-12-2026",
+    date: "25-01-2027",
     time: "11:00",
     location: "İktisadi İdari Bilimler Büyük Amfi",
     description: "Üretken yapay zekâ modelleri ve uygulama alanları üzerine seminer.",
