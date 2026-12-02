@@ -1,6 +1,6 @@
 # Kampüs Etkinlikleri · Backend (REST API)
 
-Node.js + Express + MongoDB (Mongoose) ile yazılmış, etkinlikleri JSON olarak veren sunucu. Veriler MongoDB'de kalıcıdır. Tam CRUD: listeleme, arama, filtreleme, güncelleme (PATCH) ve silme (DELETE).
+Node.js + Express + MongoDB (Mongoose) ile yazılmış, etkinlikleri JSON olarak veren sunucu. Tam CRUD, arama, kullanıcı kaydı, giriş (JWT) ve etkinlik sahipliği vardır.
 
 ## Çalıştırma
 
@@ -8,8 +8,8 @@ Node.js + Express + MongoDB (Mongoose) ile yazılmış, etkinlikleri JSON olarak
 cd backend
 npm install
 cp .env.example .env   # Windows: copy .env.example .env
-# .env içindeki MONGODB_URI değerini kendi veritabanınla değiştir
-npm run seed           # veritabanını 6 örnek etkinlikle doldurur (2'si geçmiş tarihli)
+# .env içinde MONGODB_URI ve JWT_SECRET değerlerini doldur
+npm run seed           # 6 etkinlik + seed kullanıcısı
 npm run dev
 ```
 
@@ -21,38 +21,58 @@ Sunucu: http://localhost:3000/events · http://localhost:3000/health
 |---|---|---|
 | `PORT` | Sunucunun dinlediği port | `3000` |
 | `MONGODB_URI` | MongoDB bağlantı adresi (sonunda veritabanı adı) | `mongodb://127.0.0.1:27017/kampus` |
+| `JWT_SECRET` | Token'ları imzalayan gizli anahtar (uzun, rastgele). Yoksa sunucu açılmaz | — |
+| `JWT_EXPIRES_IN` | Token geçerlilik süresi | `1h` |
 
-> Gerçek Atlas adresi ve şifre sadece `.env` dosyasına yazılır; `.env` repoya girmez.
+Rastgele secret üretmek için:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+> `.env` repoya girmez; gerçek Atlas adresi ve `JWT_SECRET` sadece orada durur. Kodda yedek secret yoktur.
 
 ## Klasör yapısı
 
 ```
 src/
-  config/database.js     MongoDB bağlantısı (connectDatabase)
-  models/event-model.js  Event schema + model (date: Date, GG-AA-YYYY)
-  utils/date.js          parseDate, formatDate, todayStart
-  data/seed-events.js    6 örnek etkinlik (2'si geçmiş)
-  seed.js                npm run seed: önce siler, sonra 6 kayıt ekler
-  controllers/ routes/
-  app.js server.js
+  config/database.js            MongoDB bağlantısı
+  middleware/auth.js            Bearer token doğrulama (jwt.verify)
+  models/user-model.js          User: name, email (unique), passwordHash
+  models/event-model.js         Event + owner (User referansı)
+  controllers/auth-controller.js  register, login, me
+  controllers/event-controller.js sahiplik kontrolü (403)
+  routes/auth-routes.js  routes/event-routes.js
+  utils/date.js  data/seed-events.js  seed.js  app.js  server.js
 requests/
-  kampus-api.json        Postman collection (18 istek, 45 test)
-  run-results.json       Collection Runner / newman sonucu
+  kampus-api.json               Newman/Postman collection (35 istek, 67 test)
+  run-results.json              newman sonucu
 ```
 
 ## REST sözleşmesi
 
-| Method | Endpoint | Amaç | Başarılı | Hata | Durum |
-|---|---|---|---|---|---|
-| GET | `/health` | Sunucu ayakta mı | 200 | — | çalışıyor |
-| GET | `/events` | Liste (`?search=` başlıkta ara, `?category=` filtre; ikisi birden olur) | 200 | — | çalışıyor |
-| GET | `/events/upcoming` | Bugün ve sonrası, tarihe göre sıralı | 200 | — | çalışıyor |
-| GET | `/events/:id` | Tek etkinlik (MongoDB `_id`) | 200 | 404 | çalışıyor |
-| POST | `/events` | Yeni etkinlik | 201 | 400 | çalışıyor |
-| PATCH | `/events/:id` | Sadece gönderilen alanları güncelle | 200 · güncel kayıt | 400, 404 | çalışıyor |
-| DELETE | `/events/:id` | Sil | 204 · gövde yok | 404 | çalışıyor |
+| Method | Endpoint | Token | Başarılı | Hata |
+|---|---|---|---|---|
+| POST | `/auth/register` | — | 201 | 400, 409 |
+| POST | `/auth/login` | — | 200 `{ token, user }` | 400, 401 |
+| GET | `/auth/me` | gerekli | 200 | 401 |
+| GET | `/health` | — | 200 | — |
+| GET | `/events` (`?search=` `?category=`) | — | 200 | — |
+| GET | `/events/upcoming` | — | 200 | — |
+| GET | `/events/:id` | — | 200 | 404 |
+| POST | `/events` | gerekli | 201 | 400, 401 |
+| PATCH | `/events/:id` | gerekli, sadece sahibi | 200 | 400, 401, 403, 404 |
+| DELETE | `/events/:id` | gerekli, sadece sahibi | 204 | 401, 403, 404 |
 
-**Status code'lar:** 200 tamam · 201 oluşturuldu · 204 içerik yok · 400 eksik/yanlış veri · 404 bulunamadı
+Token `Authorization: Bearer <token>` başlığıyla gönderilir.
+
+**Kayıt:** `{ "name", "email", "password" }`. Eksik alan 400, parola 6 karakterden kısa 400, aynı e-posta (büyük/küçük harf fark etmez) 409. Parola veritabanında bcrypt hash olarak (`passwordHash`) durur; hiçbir yanıtta görünmez.
+
+**Giriş:** olmayan e-posta ve yanlış parola aynı yanıtı verir (401, `Invalid email or password`).
+
+**401 mi, 403 mü?** 401: token yok, bozuk, `Bearer` öneksiz, başka secret'la imzalı veya süresi dolmuş. 403: token geçerli ama etkinlik başkasının.
+
+**Sahiplik:** `owner` body'den değil token'dan gelir; body'deki `owner` yok sayılır. PATCH ile `owner` değiştirilemez (400).
 
 **Bütün hatalar aynı biçimde:**
 
@@ -60,20 +80,12 @@ requests/
 { "error": { "message": "Event not found" } }
 ```
 
-Geçersiz ya da olmayan id her yerde **404**. Tarih her yerde **`GG-AA-YYYY`** (örn. `15-10-2026`); `2026-12-20` gibi biçimler 400 döner.
-
-**Schema kuralları:** `title` zorunlu, 3-100 karakter, boşlukları kırpılır · `category` zorunlu, Seminer / Atölye / Söyleşi / Yarışma · `date` zorunlu · `capacity` ≥ 0 · `createdAt` / `updatedAt` otomatik.
-
-**PATCH kuralları:** boş body 400 · `_id`, `createdAt`, `updatedAt`, `__v` değiştirilemez (400) · schema kuralları güncellemede de çalışır (`runValidators`).
-
-**Route sırası:** `/upcoming` route'u `/:id`'den önce tanımlıdır; aksi halde "upcoming" bir id sanılırdı.
-
 ## Testler
 
-Postman collection `requests/kampus-api.json` dosyasında (18 istek, 45 test). Önce `npm run seed`, sonra `npm run dev`, ardından:
+Önce `npm run seed`, sonra `npm run dev`, ardından:
 
 ```bash
 newman run requests/kampus-api.json
 ```
 
-Beklenen: 18 istek, 45 test, 0 hata. Sonuç `requests/run-results.json` dosyasındadır.
+Beklenen: 35 istek, 67 test, 0 hata. İki kullanıcı (A, B) kaydedilir, giriş yapılır ve sahiplik senaryoları (401, 403, 200, 204) sırayla denenir.
