@@ -146,6 +146,29 @@ body {
 
 .mesaj { padding: 10px 14px; border-radius: 4px; font-size: 0.85rem; margin-bottom: 14px; max-width: 600px; }
 .mesaj-basari { background: #fbf0f4; border: 1px solid #e8aebb; color: var(--renk-ana); font-weight: 700; }
+.mesaj-hata { background: #fff5f5; border: 1px solid #f0b4b4; color: var(--renk-hata); font-weight: 600; }
+
+/* Menüde oturum: kullanıcı adı ve Çıkış düğmesi */
+.nav-user {
+  font-size: 0.85rem;
+  padding: 6px 16px;
+  color: #fff;
+  font-weight: 700;
+  align-self: center;
+}
+.nav-button {
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 6px 16px;
+  border-radius: var(--kose);
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+.nav-button:hover { background: rgba(255, 255, 255, 0.15); }
+
+.buton:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .alt-linkler { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.85rem; margin-top: 8px; }
 .alt-linkler a { color: var(--renk-ana); }

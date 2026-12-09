@@ -1,17 +1,54 @@
-import { useState } from "react";
-import type { Category } from "../types/campus-event";
-import { useEvents } from "../context/EventsContext";
-import { searchEvents, filterByCategory } from "../utils/filter-events";
+import { useEffect, useState } from "react";
+import type { CampusEvent, Category } from "../types/campus-event";
+import { categories } from "../types/campus-event";
+import { getEvents } from "../api/event-service";
+import { getErrorMessage } from "../api/client";
 import EventFilter from "../components/events/EventFilter";
 import EventList from "../components/events/EventList";
 
 function EventsPage() {
-  const { events } = useEvents();
   const [searchText, setSearchText] = useState("");
   const [category, setCategory] = useState<Category | "">("");
+  const [events, setEvents] = useState<CampusEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const categories = [...new Set(events.map((e) => e.category))];
-  const filtered = filterByCategory(searchEvents(events, searchText), category);
+  // Arama ya da kategori değişince getEvents yeniden çağrılır; süzmeyi backend yapar
+  useEffect(() => {
+    let cancelled = false;
+    getEvents({ search: searchText, category })
+      .then((list) => {
+        if (!cancelled) {
+          setEvents(list);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setEvents([]);
+          setError(getErrorMessage(err));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchText, category]);
+
+  // Değer değişince yeni istek başlar: önce "Yükleniyor..." gösterilir
+  function handleSearchChange(value: string) {
+    setSearchText(value);
+    setLoading(true);
+  }
+
+  function handleCategoryChange(value: string) {
+    setCategory(value as Category | "");
+    setLoading(true);
+  }
+
+  const filtering = searchText.trim() !== "" || category !== "";
 
   return (
     <>
@@ -20,11 +57,22 @@ function EventsPage() {
         searchText={searchText}
         category={category}
         categories={categories}
-        totalCount={filtered.length}
-        onSearchChange={setSearchText}
-        onCategoryChange={(value) => setCategory(value as Category | "")}
+        totalCount={events.length}
+        onSearchChange={handleSearchChange}
+        onCategoryChange={handleCategoryChange}
       />
-      <EventList events={filtered} emptyText="Aramanıza uygun etkinlik bulunamadı." />
+      {loading ? (
+        <p className="empty-msg">Yükleniyor...</p>
+      ) : error ? (
+        <p className="mesaj mesaj-hata" role="alert">{error}</p>
+      ) : (
+        <EventList
+          events={events}
+          emptyText={
+            filtering ? "Aramanıza uygun etkinlik bulunamadı." : "Henüz etkinlik yok."
+          }
+        />
+      )}
     </>
   );
 }

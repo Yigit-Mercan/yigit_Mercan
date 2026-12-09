@@ -1,28 +1,51 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { getErrorMessage, getStatus } from "../api/client";
 
 function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+
+    // 1. Önce vizedeki alan kontrolleri
     const found: { email?: string; password?: string } = {};
     if (!email.includes("@")) found.email = "Geçerli bir e-posta girin.";
     if (password.length < 6) found.password = "Şifre en az 6 karakter olmalı.";
     setErrors(found);
-    setSent(Object.keys(found).length === 0);
+    setFormError("");
+    if (Object.keys(found).length > 0) return;
+
+    // 2. Geçtiyse context'teki login çağrılır
+    setSubmitting(true);
+    try {
+      await login(email.trim(), password);
+      navigate("/admin");
+    } catch (err) {
+      // Form temizlenmez, sayfa değişmez; mesaj formun üstünde görünür
+      setFormError(
+        getStatus(err) === 401 ? "E-posta ya da şifre hatalı." : getErrorMessage(err)
+      );
+      setSubmitting(false);
+    }
   }
 
   return (
     <>
       <h2 className="bolum-baslik">Giriş Yap</h2>
-      {sent && <p className="mesaj mesaj-basari">Gerçek giriş Sprint 10'da.</p>}
 
       <form className="event-form" onSubmit={handleSubmit} noValidate>
+        {formError && <p className="mesaj mesaj-hata" role="alert">{formError}</p>}
+
         <div className="form-group">
           <label htmlFor="email">E-posta</label>
           <input id="email" type="email" value={email}
@@ -39,7 +62,9 @@ function LoginPage() {
           <span className="hata-metni">{errors.password}</span>
         </div>
 
-        <button type="submit" className="buton">Giriş yap</button>
+        <button type="submit" className="buton" disabled={submitting}>
+          {submitting ? "Giriş yapılıyor..." : "Giriş yap"}
+        </button>
       </form>
 
       <p className="alt-linkler">

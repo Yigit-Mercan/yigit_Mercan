@@ -1,20 +1,36 @@
-import { NavLink } from "react-router-dom";
-
-const menu = [
-  { to: "/", label: "Ana Sayfa" },
-  { to: "/events", label: "Etkinlikler" },
-  { to: "/admin", label: "Yönetim" },
-  { to: "/login", label: "Giriş" },
-];
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 function Navigation() {
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
+
   return (
     <nav className="site-nav">
-      {menu.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === "/"}>
-          {item.label}
-        </NavLink>
-      ))}
+      <NavLink to="/" end>Ana Sayfa</NavLink>
+      <NavLink to="/events">Etkinlikler</NavLink>
+
+      {/* Token kontrolü bitmeden menü kararı verilmez (yanlış anlık görüntü olmasın) */}
+      {!loading && user && (
+        <>
+          <NavLink to="/admin">Yönetim</NavLink>
+          <span className="nav-user">{user.name}</span>
+          <button type="button" className="nav-button" onClick={handleLogout}>
+            Çıkış
+          </button>
+        </>
+      )}
+      {!loading && !user && (
+        <>
+          <NavLink to="/login">Giriş</NavLink>
+          <NavLink to="/register">Kayıt</NavLink>
+        </>
+      )}
     </nav>
   );
 }
