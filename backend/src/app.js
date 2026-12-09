@@ -4,7 +4,20 @@ import authRoutes from "./routes/auth-routes.js";
 import eventRoutes from "./routes/event-routes.js";
 
 const app = express();
-app.use(cors());
+
+// CORS yalnızca CORS_ORIGIN adresine izin verir (yoksa hiçbir siteye izin verilmez)
+app.use(
+  cors({
+    origin(requestOrigin, callback) {
+      const allowedOrigins = (process.env.CORS_ORIGIN ?? "")
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean);
+      if (!requestOrigin) return callback(null, false);
+      callback(null, allowedOrigins.includes(requestOrigin));
+    },
+  }),
+);
 app.use(express.json()); // body -> req.body
 
 // Sunucu ayakta mı? (route'lardan önce)
