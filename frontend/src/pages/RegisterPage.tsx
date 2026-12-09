@@ -32,7 +32,7 @@ function RegisterPage() {
     if (name.trim().length < 3) found.name = "Ad Soyad en az 3 karakter olmalı.";
     if (!email.includes("@")) found.email = "Geçerli bir e-posta girin.";
     if (password.length < 6) found.password = "Şifre en az 6 karakter olmalı.";
-    if (password2 !== password) found.password2 = "Şifreler aynı değil.";
+    if (password2 !== "" && password2 !== password) found.password2 = "Şifreler aynı değil.";
     setErrors(found);
     setFormError("");
     if (Object.keys(found).length > 0) return;
