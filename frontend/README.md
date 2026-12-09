@@ -1,11 +1,21 @@
-# Kampüs Etkinlikleri
+# Kampüs Etkinlikleri · Frontend
 
-Canlı Vercel Adresi: https://isimsoyisim-frontend.vercel.app
+React + TypeScript + Vite + Axios arayüzü. Tüm veriler `backend/` REST API'sinden alınır; sahte veri kullanılmaz.
 
 ## Kurulum
 
+```bash
 npm install
+cp .env.example .env   # Windows: copy .env.example .env
+# .env içinde VITE_API_BASE_URL=http://localhost:3000
 npm run dev
+```
+
+## Ortam Değişkenleri (`.env`)
+
+| Değişken | Açıklama | Örnek |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | Backend REST API temel adresi | `http://localhost:3000` |
 
 ## Route Listesi
 

@@ -8,7 +8,7 @@ Node.js + Express + MongoDB (Mongoose) ile yazılmış, etkinlikleri JSON olarak
 cd backend
 npm install
 cp .env.example .env   # Windows: copy .env.example .env
-# .env içinde MONGODB_URI ve JWT_SECRET değerlerini doldur
+# .env içinde MONGODB_URI, JWT_SECRET ve CORS_ORIGIN değerlerini doldur
 npm run seed           # 6 etkinlik + seed kullanıcısı
 npm run dev
 ```
@@ -23,6 +23,7 @@ Sunucu: http://localhost:3000/events · http://localhost:3000/health
 | `MONGODB_URI` | MongoDB bağlantı adresi (sonunda veritabanı adı) | `mongodb://127.0.0.1:27017/kampus` |
 | `JWT_SECRET` | Token'ları imzalayan gizli anahtar (uzun, rastgele). Yoksa sunucu açılmaz | — |
 | `JWT_EXPIRES_IN` | Token geçerlilik süresi | `1h` |
+| `CORS_ORIGIN` | CORS izni verilen frontend adresi | `http://localhost:5173` |
 
 Rastgele secret üretmek için:
 

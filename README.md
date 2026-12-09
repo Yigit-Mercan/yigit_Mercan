@@ -4,8 +4,8 @@ Aynı repoda iki uygulama:
 
 | Klasör | Ne | Adres |
 |---|---|---|
-| `frontend/` | React + Vite arayüzü (Bu sprintte değişmedi) | http://localhost:5173 |
-| `backend/` | Node + Express + MongoDB + JWT REST API (Sprint 10) | http://localhost:3000/events · http://localhost:3000/health |
+| `frontend/` | React + Vite + Axios arayüzü (Sprint 11 · Backend'e bağlı) | http://localhost:5173 |
+| `backend/` | Node + Express + MongoDB + JWT REST API (Sprint 11 · CORS kısıtlı) | http://localhost:3000/events · http://localhost:3000/health |
 
 ---
 
@@ -19,7 +19,7 @@ Detaylı doküman: [backend/README.md](backend/README.md)
 cd backend
 npm install
 cp .env.example .env   # Windows: copy .env.example .env
-# .env içinde MONGODB_URI ve JWT_SECRET değerlerini doldur
+# .env içinde MONGODB_URI, JWT_SECRET ve CORS_ORIGIN değerlerini doldur
 npm run seed
 npm run dev
 ```
@@ -32,6 +32,7 @@ npm run dev
 | `MONGODB_URI` | MongoDB bağlantı adresi (sonunda veritabanı adı) | `mongodb://127.0.0.1:27017/kampus` |
 | `JWT_SECRET` | Token'ları imzalayan gizli anahtar (uzun, rastgele) | — |
 | `JWT_EXPIRES_IN` | Token geçerlilik süresi | `1h` |
+| `CORS_ORIGIN` | Backend'e istek atabilecek frontend adresi | `http://localhost:5173` |
 
 ### REST Sözleşmesi
 
@@ -69,9 +70,13 @@ newman run requests/kampus-api.json
 
 ## Frontend (`frontend/`)
 
+React + TypeScript + Vite arayüzü. Tüm API istekleri tek bir ortak Axios istemcisinden (`src/api/client.ts`) gider; API adresi `VITE_API_BASE_URL` ortam değişkeninden okunur.
+
 ```bash
 cd frontend
 npm install
+cp .env.example .env   # Windows: copy .env.example .env
+# .env içinde VITE_API_BASE_URL=http://localhost:3000
 npm run dev
 ```
 
